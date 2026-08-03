@@ -9,6 +9,7 @@ const { handleTop30 } = require('./commands/top30');
 const { handleYordam } = require('./commands/yordam');
 const { handleReset } = require('./commands/reset');
 const { handleAddFarosat } = require('./commands/addfarosat');
+const { handleStart } = require('./commands/start');
 
 const BOT_TOKEN = process.env.BOT_TOKEN;
 
@@ -33,6 +34,17 @@ bot.setMyCommands([
 function isGroupChat(msg) {
   return msg.chat.type === 'group' || msg.chat.type === 'supergroup';
 }
+
+// Faqat shaxsiy (private) chatlarda ishlaydi, guruhda javob bermaydi
+function isPrivateChat(msg) {
+  return msg.chat.type === 'private';
+}
+
+// "/start" yoki "/start@farosatGramBot" ko'rinishidagi komandani ushlaydi
+bot.onText(/^\/start(@\w+)?(?:\s|$)/i, (msg) => {
+  if (!isPrivateChat(msg)) return;
+  handleStart(bot, msg);
+});
 
 // "/farosat" yoki "/farosat@farosatGramBot" ko'rinishidagi komandani ushlaydi
 bot.onText(/^\/farosat(@\w+)?(?:\s|$)/i, (msg) => {
