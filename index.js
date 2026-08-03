@@ -1,0 +1,74 @@
+// Farosat Bot - asosiy kirish nuqtasi
+// Guruh chatlarida ishlaydigan Telegram bot: /farosat va /top30 komandalari
+
+require('dotenv').config();
+const TelegramBot = require('node-telegram-bot-api');
+
+const { handleFarosat } = require('./commands/farosat');
+const { handleTop30 } = require('./commands/top30');
+const { handleYordam } = require('./commands/yordam');
+const { handleReset } = require('./commands/reset');
+const { handleAddFarosat } = require('./commands/addfarosat');
+
+const BOT_TOKEN = process.env.BOT_TOKEN;
+
+if (!BOT_TOKEN) {
+  console.error('Xatolik: .env faylida BOT_TOKEN topilmadi.');
+  process.exit(1);
+}
+
+const bot = new TelegramBot(BOT_TOKEN, { polling: true });
+
+// Bot ishga tushganda guruh chatida "/" komandalar menyusini ro'yxatdan o'tkazamiz
+bot.setMyCommands([
+  { command: 'farosat', description: 'Kunlik farosat oshirish' },
+  { command: 'top30', description: 'Guruhdagi TOP 30 reyting' },
+  { command: 'yordam', description: "Yordam - mavjud komandalar ro'yxati" },
+  { command: 'addfarosat', description: "Foydalanuvchiga farosat qo'shish (faqat admin)" },
+]).catch((err) => {
+  console.error('setMyCommands xatoligi:', err.message);
+});
+
+// Faqat guruh (group/supergroup) chatlarida ishlaydi, private chatda javob bermaydi
+function isGroupChat(msg) {
+  return msg.chat.type === 'group' || msg.chat.type === 'supergroup';
+}
+
+// "/farosat" yoki "/farosat@farosatGramBot" ko'rinishidagi komandani ushlaydi
+bot.onText(/^\/farosat(@\w+)?(?:\s|$)/i, (msg) => {
+  if (!isGroupChat(msg)) return;
+  handleFarosat(bot, msg);
+});
+
+// "/top30" yoki "/top30@farosatGramBot" ko'rinishidagi komandani ushlaydi
+bot.onText(/^\/top30(@\w+)?(?:\s|$)/i, (msg) => {
+  if (!isGroupChat(msg)) return;
+  handleTop30(bot, msg);
+});
+
+// "/yordam" yoki "/yordam@farosatGramBot" ko'rinishidagi komandani ushlaydi
+bot.onText(/^\/yordam(@\w+)?(?:\s|$)/i, (msg) => {
+  if (!isGroupChat(msg)) return;
+  handleYordam(bot, msg);
+});
+
+// "/reset" yoki "/reset@farosatGramBot" ko'rinishidagi komandani ushlaydi
+// Maxfiy admin komandasi - setMyCommands ro'yxatiga qo'shilmagan
+bot.onText(/^\/reset(@\w+)?(?:\s|$)/i, (msg) => {
+  if (!isGroupChat(msg)) return;
+  handleReset(bot, msg);
+});
+
+// "/addfarosat" yoki "/addfarosat@farosatGramBot" ko'rinishidagi komandani ushlaydi
+// Maxfiy admin komandasi - setMyCommands ro'yxatiga qo'shilmagan
+bot.onText(/^\/addfarosat(@\w+)?(?:\s|$)/i, (msg) => {
+  if (!isGroupChat(msg)) return;
+  handleAddFarosat(bot, msg);
+});
+
+// Polling xatoliklari butun botni to'xtatib qo'ymasligi uchun ushlab qolamiz
+bot.on('polling_error', (err) => {
+  console.error('Polling xatoligi:', err.message);
+});
+
+console.log('Farosat Bot ishga tushdi (@farosatGramBot)...');
