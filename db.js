@@ -61,8 +61,8 @@ const resetGroupScoresStmt = db.prepare(`
   UPDATE users_scores SET score = 0, last_used_date = NULL WHERE chat_id = ?
 `);
 
-const resetUserCooldownStmt = db.prepare(`
-  UPDATE users_scores SET last_used_date = NULL WHERE chat_id = ? AND user_id = ?
+const blockUserCooldownTodayStmt = db.prepare(`
+  UPDATE users_scores SET last_used_date = ? WHERE chat_id = ? AND user_id = ?
 `);
 
 // Guruhdagi foydalanuvchi profilini topadi, topilmasa yangi yozuv yaratadi
@@ -112,10 +112,10 @@ function resetGroupScores(chatId) {
   resetGroupScoresStmt.run(chatId);
 }
 
-// Bitta foydalanuvchining bugungi kunlik cheklovini bekor qiladi (score'ga tegmaydi) -
-// shu bilan u bugun 00:00 ni kutmasdan yana /farosat bosa oladi
-function resetUserCooldown(chatId, userId) {
-  resetUserCooldownStmt.run(chatId, userId);
+// Bitta foydalanuvchining last_used_date'ini bugungi sanaga o'rnatadi (score'ga tegmaydi) -
+// shu bilan u xuddi bugun /farosat bosib bo'lgandek, ertaga 00:00 gacha qayta bosolmaydi
+function blockUserCooldownToday(chatId, userId, todayDateString) {
+  blockUserCooldownTodayStmt.run(todayDateString, chatId, userId);
   return getUserStmt.get(chatId, userId);
 }
 
@@ -126,6 +126,6 @@ module.exports = {
   addScore,
   getTop30,
   resetGroupScores,
-  resetUserCooldown,
+  blockUserCooldownToday,
   addScoreToUser,
 };

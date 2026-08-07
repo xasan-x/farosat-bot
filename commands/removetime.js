@@ -1,11 +1,12 @@
 // "/removetime" komandasi (reply-based, parametrsiz): faqat bot egasi uchun -
-// admin kimningdir xabariga javob (reply) qilib yozganda, o'sha foydalanuvchining
-// bugungi kunlik cheklovini bekor qiladi (score'ga tegmaydi)
+// admin kimningdir xabariga javob (reply) qilib yozganda, o'sha foydalanuvchini
+// BUGUN /farosat bosolmaydigan qilib qo'yadi (score'ga tegmaydi)
 
-const { findOrCreateUser, resetUserCooldown } = require('../db');
+const { findOrCreateUser, blockUserCooldownToday } = require('../db');
 const { isAdmin, ADMIN_ONLY_TEXT } = require('../utils/adminCheck');
 const { resolveReplyTarget } = require('../utils/replyTarget');
 const { getDisplayName } = require('../utils/name');
+const { getTashkentDateString } = require('../utils/date');
 
 async function handleRemoveTime(bot, msg) {
   const chatId = msg.chat.id;
@@ -23,11 +24,12 @@ async function handleRemoveTime(bot, msg) {
     const fullName = getDisplayName(targetUser);
 
     findOrCreateUser(chatId, targetUser);
-    resetUserCooldown(chatId, targetUser.id);
+    const today = getTashkentDateString();
+    blockUserCooldownToday(chatId, targetUser.id, today);
 
     await bot.sendMessage(
       chatId,
-      `✅ ${fullName}ning bugungi kunlik cheklovi bekor qilindi, u yana /farosat bosa oladi.`,
+      `✅ ${fullName}ning bugungi /farosat huquqi olib qo'yildi, u ertaga 00:00 dan keyin qayta bosa oladi.`,
       { reply_to_message_id: msg.message_id }
     );
   } catch (err) {

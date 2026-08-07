@@ -170,10 +170,10 @@ Kerakli odamning xabariga javob qilib (parametrsiz):
 ```
 
 `ADMIN_ID`ga mos Telegram ID'dan yuborilsa ishlaydi va maqsad
-foydalanuvchining bugungi kunlik `/farosat` cheklovini bekor qiladi
-(score'ga tegmaydi) — shu bilan u 00:00 ni kutmasdan yana `/farosat`
-bosa oladi. Bu ham maxfiy komanda, `setMyCommands` ro'yxatiga
-qo'shilmagan.
+foydalanuvchining `last_used_date`sini bugungi sanaga o'rnatadi
+(score'ga tegmaydi) — shu bilan u xuddi bugun allaqachon `/farosat`
+bosgandek, ertaga 00:00 dan keyingacha qayta bosolmaydi. Bu ham maxfiy
+komanda, `setMyCommands` ro'yxatiga qo'shilmagan.
 
 ## Ma'lumotlar bazasi
 
