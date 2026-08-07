@@ -79,6 +79,18 @@ const blockUserCooldownTodayStmt = db.prepare(`
   UPDATE users_scores SET last_used_date = ? WHERE chat_id = ? AND user_id = ?
 `);
 
+const getGroupUsersStmt = db.prepare(`
+  SELECT user_id, full_name, score FROM users_scores WHERE chat_id = ?
+`);
+
+const addScoreToAllInGroupStmt = db.prepare(`
+  UPDATE users_scores SET score = MAX(0, score + ?) WHERE chat_id = ?
+`);
+
+const blockAllInGroupTodayStmt = db.prepare(`
+  UPDATE users_scores SET last_used_date = ? WHERE chat_id = ?
+`);
+
 // Guruhdagi foydalanuvchi profilini topadi, topilmasa yangi yozuv yaratadi
 function getOrCreateUser(chatId, userId, fullName, username) {
   const normalizedUsername = username || null;
@@ -139,6 +151,49 @@ function blockUserCooldownToday(chatId, userId, todayDateString) {
   return getUserStmt.get(chatId, userId);
 }
 
+// Shu guruhdagi (chat_id) barcha foydalanuvchilarning score'iga bitta SQL so'rov orqali
+// bir vaqtda `delta` qo'llaydi (manfiy bo'lsa ayiradi), natija hech qachon 0 dan pastga
+// tushmaydi. Har bir foydalanuvchi uchun oldingi/keyingi score'ni qaytaradi - shu orqali
+// chaqiruvchi taraf 200 chegarasi kabi holatlarni alohida-alohida tekshira oladi
+function applyScoreDeltaToAllInGroup(chatId, delta) {
+  const before = getGroupUsersStmt.all(chatId);
+  if (before.length === 0) return [];
+
+  addScoreToAllInGroupStmt.run(delta, chatId);
+
+  const after = getGroupUsersStmt.all(chatId);
+  const afterScoreByUserId = new Map(after.map((u) => [u.user_id, u.score]));
+
+  return before.map((u) => ({
+    userId: u.user_id,
+    fullName: u.full_name,
+    scoreBefore: u.score,
+    scoreAfter: afterScoreByUserId.get(u.user_id),
+  }));
+}
+
+// Shu guruhdagi barcha foydalanuvchilarning score'iga bittada `amount` qo'shadi
+function addFarosatToAllInGroup(chatId, amount) {
+  return applyScoreDeltaToAllInGroup(chatId, amount);
+}
+
+// Shu guruhdagi barcha foydalanuvchilarning score'idan bittada `amount` ayiradi
+// (natija hech qachon 0 dan pastga tushmaydi)
+function removeFarosatFromAllInGroup(chatId, amount) {
+  return applyScoreDeltaToAllInGroup(chatId, -amount);
+}
+
+// Shu guruhdagi barcha foydalanuvchilarning last_used_date'ini bugungi sanaga o'rnatadi
+// (score'ga tegmaydi) - shu bilan hammasi bugun /farosat bosolmaydigan bo'lib qoladi.
+// Ta'sirlangan foydalanuvchilar sonini qaytaradi
+function blockAllInGroupToday(chatId, todayDateString) {
+  const users = getGroupUsersStmt.all(chatId);
+  if (users.length === 0) return 0;
+
+  blockAllInGroupTodayStmt.run(todayDateString, chatId);
+  return users.length;
+}
+
 module.exports = {
   db,
   getOrCreateUser,
@@ -149,4 +204,7 @@ module.exports = {
   blockUserCooldownToday,
   addScoreToUser,
   getGlobalTop10,
+  addFarosatToAllInGroup,
+  removeFarosatFromAllInGroup,
+  blockAllInGroupToday,
 };

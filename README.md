@@ -125,20 +125,26 @@ guruhda ishlatilsa ham, faqat shu guruhning ma'lumoti o'zgaradi — boshqa
 guruhlarga ta'sir qilmaydi. Boshqa foydalanuvchilar yozsa, bot rad javobini
 qaytaradi va hech narsa o'zgarmaydi.
 
-## Reply-based admin komandalar: /addfarosat, /removefarosat, /removetime
+## Admin komandalari: /addfarosat, /removefarosat, /removetime
 
-**Muhim:** Telegram Bot API cheklovi tufayli bot begona foydalanuvchini
-`@username` orqali to'g'ridan-to'g'ri tanib ololmaydi (faqat u ilgari
-botga yozgan bo'lsagina bazadan topiladi). Shu sababli quyidagi uchala
-komanda ham endi **faqat reply (xabarga javob) tarzida** ishlaydi:
-admin kerakli odamning istalgan xabariga javob qilib, shu komandani
-yozishi kerak. `@username` orqali chaqirish endi qo'llab-quvvatlanmaydi.
+Har uchala komanda ham ikki xil ishlatilishni qo'llab-quvvatlaydi:
 
-Agar admin reply qilmasdan komandani yuborsa:
+1. **Reply-based** — kimningdir xabariga javob (reply) qilib yozish:
+   faqat o'sha bitta odamga ta'sir qiladi. Telegram Bot API cheklovi
+   tufayli bot begona foydalanuvchini `@username` orqali to'g'ridan-to'g'ri
+   tanib ololmaydi (faqat u ilgari botga yozgan bo'lsagina bazadan
+   topiladi), shu sababli bu rejimda `@username` orqali chaqirish
+   qo'llab-quvvatlanmaydi — faqat reply.
+2. **"all" rejimi** — reply qilmasdan, komandadan keyin `all` so'zini
+   yozish: shu guruhdagi (chat_id bo'yicha) `users_scores` jadvalida
+   mavjud **barcha** foydalanuvchilarga bir vaqtda qo'llanadi.
 
-```
-❗ Bu komandani ishlatish uchun kerakli odamning xabariga javob (reply) qilib yozing.
-```
+Ikkalasi ham faqat `ADMIN_ID`ga mos Telegram ID'dan yuborilsa ishlaydi,
+aks holda standart rad javobi qaytariladi.
+
+Agar admin format xato yozsa (masalan reply ham qilmagan, `all` ham
+yozmagan bo'lsa), har bir komanda o'ziga mos foydalanish yo'riqnomasini
+qaytaradi (pastga qarang).
 
 Agar reply qilingan xabar botning o'zidan yoki boshqa botdan bo'lsa:
 
@@ -146,9 +152,16 @@ Agar reply qilingan xabar botning o'zidan yoki boshqa botdan bo'lsa:
 ❗ Botlarga farosat qo'shib yoki ayirib bo'lmaydi.
 ```
 
-Maqsad foydalanuvchi hali botdan (`/farosat` orqali) foydalanmagan bo'lsa
-ham bu uchala komanda ishlayveradi — bot uni bazasida yangi yozuv (score=0)
-sifatida avtomatik yaratadi.
+Agar `all` rejimida guruhda hali hech kim `/farosat` bosmagan bo'lsa
+(`users_scores` jadvalida shu chat_id bo'yicha qator yo'q):
+
+```
+❗ Bu guruhda hali hech kim ro'yxatdan o'tmagan (hech kim /farosat bosmagan).
+```
+
+Reply-based rejimda maqsad foydalanuvchi hali botdan (`/farosat` orqali)
+foydalanmagan bo'lsa ham bu uchala komanda ishlayveradi — bot uni
+bazasida yangi yozuv (score=0) sifatida avtomatik yaratadi.
 
 ### /addfarosat son
 
@@ -158,11 +171,18 @@ Kerakli odamning xabariga javob qilib:
 /addfarosat 50
 ```
 
+Yoki butun guruhga bir vaqtda qo'llash uchun (reply talab qilinmaydi):
+
+```
+/addfarosat all 20
+```
+
 `ADMIN_ID`ga mos Telegram ID'dan yuborilsa ishlaydi. `son` — musbat butun
-son bo'lishi shart. Maqsad foydalanuvchining farosat baliga (score) shu
-son qo'shiladi. Agar shu qo'shishdan keyin score birinchi marta 200 dan
-oshsa, mavjud "200 dan oshganda maqtov xabari" ham yuboriladi (xuddi
-`/farosat` komandasidagi kabi).
+son bo'lishi shart. Maqsad foydalanuvchi(lar)ning farosat baliga (score)
+shu son qo'shiladi. `all` rejimida guruhdagi har bir foydalanuvchi uchun
+alohida-alohida tekshiriladi: agar shu qo'shishdan keyin score birinchi
+marta 200 dan oshsa, mavjud "200 dan oshganda maqtov xabari" o'sha
+foydalanuvchiga alohida yuboriladi (xuddi `/farosat` komandasidagi kabi).
 
 ### /removefarosat son
 
@@ -172,9 +192,16 @@ Kerakli odamning xabariga javob qilib:
 /removefarosat 30
 ```
 
+Yoki butun guruhga bir vaqtda qo'llash uchun (reply talab qilinmaydi):
+
+```
+/removefarosat all 15
+```
+
 `ADMIN_ID`ga mos Telegram ID'dan yuborilsa ishlaydi. `son` — musbat butun
-son bo'lishi shart. Maqsad foydalanuvchining farosat balidan shu son
-ayiriladi, lekin score hech qachon 0 dan pastga tushmaydi.
+son bo'lishi shart. Maqsad foydalanuvchi(lar)ning farosat balidan shu son
+ayiriladi, lekin score hech qachon 0 dan pastga tushmaydi (`all` rejimida
+ham har bir foydalanuvchi uchun alohida shu qoida qo'llanadi).
 
 ### /removetime
 
@@ -184,11 +211,18 @@ Kerakli odamning xabariga javob qilib (parametrsiz):
 /removetime
 ```
 
+Yoki butun guruhga bir vaqtda qo'llash uchun (reply talab qilinmaydi):
+
+```
+/removetime all
+```
+
 `ADMIN_ID`ga mos Telegram ID'dan yuborilsa ishlaydi va maqsad
-foydalanuvchining `last_used_date`sini bugungi sanaga o'rnatadi
-(score'ga tegmaydi) — shu bilan u xuddi bugun allaqachon `/farosat`
-bosgandek, ertaga 00:00 dan keyingacha qayta bosolmaydi. Bu ham maxfiy
-komanda, `setMyCommands` ro'yxatiga qo'shilmagan.
+foydalanuvchi(lar)ning `last_used_date`sini bugungi sanaga o'rnatadi
+(score'ga tegmaydi) — shu bilan u (yoki `all` rejimida hammasi) xuddi
+bugun allaqachon `/farosat` bosgandek, ertaga 00:00 dan keyingacha qayta
+bosolmaydi. Bu ham maxfiy komanda, `setMyCommands` ro'yxatiga
+qo'shilmagan.
 
 ## Ma'lumotlar bazasi
 
