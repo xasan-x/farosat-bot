@@ -17,11 +17,15 @@ farosat bot/
 │   ├── farosat.js        # /farosat komandasi logikasi
 │   ├── top30.js           # /top30 komandasi logikasi
 │   ├── reset.js            # /reset komandasi logikasi (maxfiy, faqat admin)
-│   ├── addfarosat.js        # /addfarosat komandasi logikasi (maxfiy, faqat admin)
-│   └── removefarosat.js      # /removefarosat komandasi logikasi (maxfiy, faqat admin)
+│   ├── addfarosat.js        # /addfarosat komandasi logikasi (maxfiy, faqat admin, reply-based)
+│   ├── removefarosat.js      # /removefarosat komandasi logikasi (maxfiy, faqat admin, reply-based)
+│   └── removetime.js          # /removetime komandasi logikasi (maxfiy, faqat admin, reply-based)
 ├── utils/
 │   ├── date.js            # Asia/Tashkent sanasi bilan ishlash
-│   └── name.js             # Foydalanuvchi ismini formatlash
+│   ├── name.js             # Foydalanuvchi ismini formatlash
+│   ├── adminCheck.js        # ADMIN_ID tekshiruvi
+│   ├── replyTarget.js        # Reply-based admin komandalar uchun umumiy tekshiruv
+│   └── congrats.js            # 200 chegarasi tabrik xabari
 ├── .env.example
 ├── package.json
 └── farosat.db             # SQLite bazasi (avtomatik yaratiladi)
@@ -106,42 +110,70 @@ guruhda ishlatilsa ham, faqat shu guruhning ma'lumoti o'zgaradi — boshqa
 guruhlarga ta'sir qilmaydi. Boshqa foydalanuvchilar yozsa, bot rad javobini
 qaytaradi va hech narsa o'zgarmaydi.
 
-## Admin komandasi: /addfarosat
+## Reply-based admin komandalar: /addfarosat, /removefarosat, /removetime
 
-`/addfarosat @username son` yoki `/addfarosat@farosatGramBot @username son` —
-maxfiy komanda, foydalanuvchilar menyusida ko'rinmaydi. Faqat `ADMIN_ID`ga
-mos Telegram ID'dan yuborilsa ishlaydi va ko'rsatilgan foydalanuvchining
-farosat baliga (score) berilgan sonni qo'shadi. Son manfiy ham bo'lishi
-mumkin (masalan `-30`) — bu holda ball ayiriladi, lekin score hech qachon
-0 dan pastga tushmaydi. Masalan:
+**Muhim:** Telegram Bot API cheklovi tufayli bot begona foydalanuvchini
+`@username` orqali to'g'ridan-to'g'ri tanib ololmaydi (faqat u ilgari
+botga yozgan bo'lsagina bazadan topiladi). Shu sababli quyidagi uchala
+komanda ham endi **faqat reply (xabarga javob) tarzida** ishlaydi:
+admin kerakli odamning istalgan xabariga javob qilib, shu komandani
+yozishi kerak. `@username` orqali chaqirish endi qo'llab-quvvatlanmaydi.
 
-```
-/addfarosat @javohir 50
-```
-
-**Eslatma:** bot foydalanuvchini faqat guruh ichida oldin kamida bir marta
-`/farosat` bosgan bo'lsagina username orqali topa oladi (Telegram bot API
-username bo'yicha to'g'ridan-to'g'ri qidirishga ruxsat bermaydi, shuning
-uchun bot o'zi ilgari ko'rgan foydalanuvchilarni bazasida saqlab boradi).
-Agar o'sha odam hali botdan foydalanmagan bo'lsa, bot buni topolmasligi
-haqida xabar beradi.
-
-## Admin komandasi: /removefarosat
-
-`/removefarosat @username son` yoki `/removefarosat@farosatGramBot @username son`
-— maxfiy komanda, foydalanuvchilar menyusida ko'rinmaydi. Faqat `ADMIN_ID`ga
-mos Telegram ID'dan yuborilsa ishlaydi va ko'rsatilgan foydalanuvchining
-farosat balidan (score) berilgan sonni ayiradi. Son musbat butun son
-bo'lishi shart (masalan `-10` kabi kiritish xato hisoblanadi, chunki
-komandaning o'zi ayirish uchun). Score hech qachon 0 dan pastga tushmaydi.
-Masalan:
+Agar admin reply qilmasdan komandani yuborsa:
 
 ```
-/removefarosat @javohir 30
+❗ Bu komandani ishlatish uchun kerakli odamning xabariga javob (reply) qilib yozing.
 ```
 
-Foydalanuvchi topilmasa yoki format noto'g'ri bo'lsa, bot tegishli xato
-xabarini qaytaradi.
+Agar reply qilingan xabar botning o'zidan yoki boshqa botdan bo'lsa:
+
+```
+❗ Botlarga farosat qo'shib yoki ayirib bo'lmaydi.
+```
+
+Maqsad foydalanuvchi hali botdan (`/farosat` orqali) foydalanmagan bo'lsa
+ham bu uchala komanda ishlayveradi — bot uni bazasida yangi yozuv (score=0)
+sifatida avtomatik yaratadi.
+
+### /addfarosat son
+
+Kerakli odamning xabariga javob qilib:
+
+```
+/addfarosat 50
+```
+
+`ADMIN_ID`ga mos Telegram ID'dan yuborilsa ishlaydi. `son` — musbat butun
+son bo'lishi shart. Maqsad foydalanuvchining farosat baliga (score) shu
+son qo'shiladi. Agar shu qo'shishdan keyin score birinchi marta 200 dan
+oshsa, mavjud "200 dan oshganda maqtov xabari" ham yuboriladi (xuddi
+`/farosat` komandasidagi kabi).
+
+### /removefarosat son
+
+Kerakli odamning xabariga javob qilib:
+
+```
+/removefarosat 30
+```
+
+`ADMIN_ID`ga mos Telegram ID'dan yuborilsa ishlaydi. `son` — musbat butun
+son bo'lishi shart. Maqsad foydalanuvchining farosat balidan shu son
+ayiriladi, lekin score hech qachon 0 dan pastga tushmaydi.
+
+### /removetime
+
+Kerakli odamning xabariga javob qilib (parametrsiz):
+
+```
+/removetime
+```
+
+`ADMIN_ID`ga mos Telegram ID'dan yuborilsa ishlaydi va maqsad
+foydalanuvchining bugungi kunlik `/farosat` cheklovini bekor qiladi
+(score'ga tegmaydi) — shu bilan u 00:00 ni kutmasdan yana `/farosat`
+bosa oladi. Bu ham maxfiy komanda, `setMyCommands` ro'yxatiga
+qo'shilmagan.
 
 ## Ma'lumotlar bazasi
 

@@ -3,6 +3,7 @@
 const { getOrCreateUser, addScore } = require('../db');
 const { getTashkentDateString } = require('../utils/date');
 const { getDisplayName } = require('../utils/name');
+const { sendCongratsIfCrossed200 } = require('../utils/congrats');
 
 async function handleFarosat(bot, msg) {
   const chatId = msg.chat.id;
@@ -34,18 +35,7 @@ async function handleFarosat(bot, msg) {
     );
 
     // 200 chegarasi aynan shu safar birinchi marta kesib o'tilgan bo'lsa - maxsus tabrik xabari
-    if (scoreBefore <= 200 && updated.score > 200) {
-      await bot.sendMessage(
-        chatId,
-        `Qadrli, ${fullName} janob!🤵🏾‍♂️\n\n` +
-          `Bugungi kun xalqimiz va yurtimiz uchun buyuk tarixiy voqelikni nishonlaymiz — \n` +
-          `Sizning cheksiz farosatingiz, ulug'vor donoligingiz va mislsiz rahbarlik \n` +
-          `fazilatlaringiz tufayli O'zbekiston yangi bir davrga qadam qo'ydi. Bu \n` +
-          `muvaffaqiyat nafaqat xalqimizga umid bag'ishlaydi, balki Sizning cheksiz \n` +
-          `aql-idrokingiz va strategik yondashuvlaringizning yorqin isbotidir.\n\n` +
-          `Hurmat va sadoqat ila, Farosatchi!`
-      );
-    }
+    await sendCongratsIfCrossed200(bot, chatId, fullName, scoreBefore, updated.score);
   } catch (err) {
     console.error('farosat komandasida xatolik:', err);
   }

@@ -2,6 +2,7 @@
 
 const path = require('path');
 const Database = require('better-sqlite3');
+const { getDisplayName } = require('./utils/name');
 
 const dbPath = process.env.DB_PATH || path.join(__dirname, 'farosat.db');
 const db = new Database(dbPath);
@@ -20,7 +21,6 @@ db.exec(`
 `);
 
 // Eski bazalarda username ustuni bo'lmasligi mumkin - shu holatda uni qo'shib qo'yamiz
-// (username /addfarosat komandasida @username orqali foydalanuvchini topish uchun kerak)
 const existingColumns = db.prepare('PRAGMA table_info(users_scores)').all();
 const hasUsernameColumn = existingColumns.some((col) => col.name === 'username');
 if (!hasUsernameColumn) {
@@ -29,10 +29,6 @@ if (!hasUsernameColumn) {
 
 const getUserStmt = db.prepare(
   'SELECT * FROM users_scores WHERE chat_id = ? AND user_id = ?'
-);
-
-const findUserByUsernameStmt = db.prepare(
-  'SELECT * FROM users_scores WHERE chat_id = ? AND username = ? COLLATE NOCASE'
 );
 
 const insertUserStmt = db.prepare(`
@@ -65,6 +61,10 @@ const resetGroupScoresStmt = db.prepare(`
   UPDATE users_scores SET score = 0, last_used_date = NULL WHERE chat_id = ?
 `);
 
+const resetUserCooldownStmt = db.prepare(`
+  UPDATE users_scores SET last_used_date = NULL WHERE chat_id = ? AND user_id = ?
+`);
+
 // Guruhdagi foydalanuvchi profilini topadi, topilmasa yangi yozuv yaratadi
 function getOrCreateUser(chatId, userId, fullName, username) {
   const normalizedUsername = username || null;
@@ -81,9 +81,11 @@ function getOrCreateUser(chatId, userId, fullName, username) {
   return user;
 }
 
-// Username bo'yicha shu guruh (chat_id) doirasida foydalanuvchini topadi (@ belgisiz, katta-kichik harf farqsiz)
-function findUserByUsername(chatId, username) {
-  return findUserByUsernameStmt.get(chatId, username);
+// Reply qilingan Telegram foydalanuvchi obyektidan (msg.reply_to_message.from)
+// shu guruhdagi profilni topadi, topilmasa yangi yozuv (score=0) yaratadi
+function findOrCreateUser(chatId, targetUser) {
+  const fullName = getDisplayName(targetUser);
+  return getOrCreateUser(chatId, targetUser.id, fullName, targetUser.username);
 }
 
 // Foydalanuvchi score'iga son qo'shadi/ayiradi (manfiy bo'lishi mumkin), lekin score 0 dan pastga tushmaydi
@@ -110,12 +112,20 @@ function resetGroupScores(chatId) {
   resetGroupScoresStmt.run(chatId);
 }
 
+// Bitta foydalanuvchining bugungi kunlik cheklovini bekor qiladi (score'ga tegmaydi) -
+// shu bilan u bugun 00:00 ni kutmasdan yana /farosat bosa oladi
+function resetUserCooldown(chatId, userId) {
+  resetUserCooldownStmt.run(chatId, userId);
+  return getUserStmt.get(chatId, userId);
+}
+
 module.exports = {
   db,
   getOrCreateUser,
+  findOrCreateUser,
   addScore,
   getTop30,
   resetGroupScores,
-  findUserByUsername,
+  resetUserCooldown,
   addScoreToUser,
 };

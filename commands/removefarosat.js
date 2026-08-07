@@ -1,10 +1,14 @@
-// "/removefarosat @username son" komandasi: faqat bot egasi uchun - ko'rsatilgan
-// foydalanuvchining score'idan son ayiradi (natija 0 dan pastga tushmaydi)
+// "/removefarosat son" komandasi (reply-based): faqat bot egasi uchun - admin
+// kimningdir xabariga javob (reply) qilib yozganda, o'sha foydalanuvchining
+// score'idan son ayiradi (natija 0 dan pastga tushmaydi)
 
-const { findUserByUsername, addScoreToUser } = require('../db');
+const { findOrCreateUser, addScoreToUser } = require('../db');
 const { isAdmin, ADMIN_ONLY_TEXT } = require('../utils/adminCheck');
+const { resolveReplyTarget } = require('../utils/replyTarget');
+const { getDisplayName } = require('../utils/name');
 
-const USAGE_TEXT = "❗ Foydalanish: /removefarosat @username son";
+const USAGE_TEXT =
+  "❗ Foydalanish: kimningdir xabariga javob qilib /removefarosat son deb yozing.";
 
 async function handleRemoveFarosat(bot, msg) {
   const chatId = msg.chat.id;
@@ -16,32 +20,25 @@ async function handleRemoveFarosat(bot, msg) {
       return;
     }
 
-    // "/removefarosat" yoki "/removefarosat@farosatGramBot" dan keyin "@username son" kutiladi
-    // Son musbat butun son bo'lishi shart (bu komanda ayirish uchun, "-10" kabi kiritish xato)
-    const match = msg.text.match(/^\/removefarosat(?:@\w+)?\s+@(\w+)\s+(\d+)\s*$/i);
+    const targetUser = await resolveReplyTarget(bot, msg);
+    if (!targetUser) return;
+
+    // "/removefarosat" yoki "/removefarosat@farosatGramBot" dan keyin musbat butun son kutiladi
+    const match = msg.text.match(/^\/removefarosat(?:@\w+)?\s+(\d+)\s*$/i);
     if (!match) {
       await bot.sendMessage(chatId, USAGE_TEXT, { reply_to_message_id: msg.message_id });
       return;
     }
 
-    const username = match[1];
-    const amount = parseInt(match[2], 10);
+    const amount = parseInt(match[1], 10);
+    const fullName = getDisplayName(targetUser);
 
-    const user = findUserByUsername(chatId, username);
-    if (!user) {
-      await bot.sendMessage(
-        chatId,
-        "❗ Bu foydalanuvchi hali botdan foydalanmagan, shuning uchun uni topib bo'lmadi.",
-        { reply_to_message_id: msg.message_id }
-      );
-      return;
-    }
-
-    const updated = addScoreToUser(chatId, user.user_id, -amount);
+    findOrCreateUser(chatId, targetUser);
+    const updated = addScoreToUser(chatId, targetUser.id, -amount);
 
     await bot.sendMessage(
       chatId,
-      `✅ @${user.username} dan ${amount} farosat ayirildi (yangi jami: ${updated.score}).`,
+      `✅ ${fullName}dan ${amount} farosat ayirildi (yangi jami: ${updated.score}).`,
       { reply_to_message_id: msg.message_id }
     );
   } catch (err) {
