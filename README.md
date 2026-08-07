@@ -17,7 +17,6 @@ farosat bot/
 │   ├── farosat.js        # /farosat komandasi logikasi
 │   ├── top30.js           # /top30 komandasi logikasi
 │   ├── globaltop10.js      # /globaltop10 komandasi logikasi
-│   ├── reset.js            # /reset komandasi logikasi (maxfiy, faqat admin)
 │   ├── addfarosat.js        # /addfarosat komandasi logikasi (maxfiy, faqat admin, reply-based)
 │   ├── removefarosat.js      # /removefarosat komandasi logikasi (maxfiy, faqat admin, reply-based)
 │   └── removetime.js          # /removetime komandasi logikasi (maxfiy, faqat admin, reply-based)
@@ -80,7 +79,7 @@ ADMIN_ID=sizning_telegram_user_idingiz
 Telegram'da [@userinfobot](https://t.me/userinfobot) bilan suhbat oching va
 `/start` bosing — bot sizga `Id` maydonida user ID'ingizni yuboradi. Shu
 raqamni nusxalab, `.env` faylidagi `ADMIN_ID` qiymatiga qo'ying. Bu ID orqali
-faqat siz maxfiy `/reset` komandasidan foydalana olasiz (pastga qarang).
+faqat siz maxfiy admin komandalaridan foydalana olasiz (pastga qarang).
 
 ## 4. Botni ishga tushirish
 
@@ -114,16 +113,6 @@ faqat eng yuqorisi hisobga olinadi. Shu tarzda hisoblangan natijalar score
 bo'yicha kamayish tartibida saralanib, TOP 10 tasi chiqariladi. Bazada
 umuman ma'lumot bo'lmasa: "Hozircha hech kimda farosat yo'q." deb javob
 beriladi.
-
-## Admin komandasi: /reset
-
-`/reset` yoki `/reset@farosatGramBot` — maxfiy komanda, foydalanuvchilar
-menyusida ko'rinmaydi. Faqat `.env` faylidagi `ADMIN_ID`ga mos Telegram
-ID'dan yuborilsa ishlaydi va **komanda yuborilgan guruhdagi** barcha
-foydalanuvchilarning farosat balini (score) 0 ga tushiradi. Bot bir nechta
-guruhda ishlatilsa ham, faqat shu guruhning ma'lumoti o'zgaradi — boshqa
-guruhlarga ta'sir qilmaydi. Boshqa foydalanuvchilar yozsa, bot rad javobini
-qaytaradi va hech narsa o'zgarmaydi.
 
 ## Admin komandalari: /addfarosat, /removefarosat, /removetime
 

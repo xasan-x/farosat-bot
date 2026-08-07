@@ -57,10 +57,6 @@ const getTop30Stmt = db.prepare(`
   LIMIT 30
 `);
 
-const resetGroupScoresStmt = db.prepare(`
-  UPDATE users_scores SET score = 0, last_used_date = NULL WHERE chat_id = ?
-`);
-
 // Har bir user_id uchun (barcha guruhlar bo'yicha) eng yuqori score'ga ega qatorni tanlaydi,
 // so'ng shu qatorlarni score bo'yicha kamayish tartibida saralab, TOP 10 tasini qaytaradi
 const getGlobalTop10Stmt = db.prepare(`
@@ -131,13 +127,6 @@ function getTop30(chatId) {
   return getTop30Stmt.all(chatId);
 }
 
-// Shu guruh (chat_id) doirasidagi barcha foydalanuvchilarning score'ini 0 ga
-// tushiradi va last_used_date'ni tozalaydi - shu bilan kunlik cheklov ham
-// bekor bo'ladi. Boshqa guruhlarning ma'lumotiga tegmaydi.
-function resetGroupScores(chatId) {
-  resetGroupScoresStmt.run(chatId);
-}
-
 // Barcha guruhlar bo'yicha birlashtirilgan TOP 10'ni qaytaradi - bir foydalanuvchi
 // bir nechta guruhda qatnashgan bo'lsa, faqat uning eng yuqori score'i hisobga olinadi
 function getGlobalTop10() {
@@ -200,7 +189,6 @@ module.exports = {
   findOrCreateUser,
   addScore,
   getTop30,
-  resetGroupScores,
   blockUserCooldownToday,
   addScoreToUser,
   getGlobalTop10,

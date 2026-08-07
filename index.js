@@ -8,7 +8,6 @@ const { handleFarosat } = require('./commands/farosat');
 const { handleTop30 } = require('./commands/top30');
 const { handleGlobalTop10 } = require('./commands/globaltop10');
 const { handleYordam } = require('./commands/yordam');
-const { handleReset } = require('./commands/reset');
 const { handleAddFarosat } = require('./commands/addfarosat');
 const { handleRemoveFarosat } = require('./commands/removefarosat');
 const { handleRemoveTime } = require('./commands/removetime');
@@ -72,13 +71,6 @@ bot.onText(/^\/globaltop10(@\w+)?(?:\s|$)/i, (msg) => {
 bot.onText(/^\/yordam(@\w+)?(?:\s|$)/i, (msg) => {
   if (!isGroupChat(msg)) return;
   handleYordam(bot, msg);
-});
-
-// "/reset" yoki "/reset@farosatGramBot" ko'rinishidagi komandani ushlaydi
-// Maxfiy admin komandasi - setMyCommands ro'yxatiga qo'shilmagan
-bot.onText(/^\/reset(@\w+)?(?:\s|$)/i, (msg) => {
-  if (!isGroupChat(msg)) return;
-  handleReset(bot, msg);
 });
 
 // "/addfarosat" yoki "/addfarosat@farosatGramBot" ko'rinishidagi komandani ushlaydi
