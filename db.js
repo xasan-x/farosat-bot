@@ -61,6 +61,20 @@ const resetGroupScoresStmt = db.prepare(`
   UPDATE users_scores SET score = 0, last_used_date = NULL WHERE chat_id = ?
 `);
 
+// Har bir user_id uchun (barcha guruhlar bo'yicha) eng yuqori score'ga ega qatorni tanlaydi,
+// so'ng shu qatorlarni score bo'yicha kamayish tartibida saralab, TOP 10 tasini qaytaradi
+const getGlobalTop10Stmt = db.prepare(`
+  WITH ranked AS (
+    SELECT user_id, full_name, score,
+           ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY score DESC, chat_id ASC) AS rn
+    FROM users_scores
+  )
+  SELECT full_name, score FROM ranked
+  WHERE rn = 1
+  ORDER BY score DESC
+  LIMIT 10
+`);
+
 const blockUserCooldownTodayStmt = db.prepare(`
   UPDATE users_scores SET last_used_date = ? WHERE chat_id = ? AND user_id = ?
 `);
@@ -112,6 +126,12 @@ function resetGroupScores(chatId) {
   resetGroupScoresStmt.run(chatId);
 }
 
+// Barcha guruhlar bo'yicha birlashtirilgan TOP 10'ni qaytaradi - bir foydalanuvchi
+// bir nechta guruhda qatnashgan bo'lsa, faqat uning eng yuqori score'i hisobga olinadi
+function getGlobalTop10() {
+  return getGlobalTop10Stmt.all();
+}
+
 // Bitta foydalanuvchining last_used_date'ini bugungi sanaga o'rnatadi (score'ga tegmaydi) -
 // shu bilan u xuddi bugun /farosat bosib bo'lgandek, ertaga 00:00 gacha qayta bosolmaydi
 function blockUserCooldownToday(chatId, userId, todayDateString) {
@@ -128,4 +148,5 @@ module.exports = {
   resetGroupScores,
   blockUserCooldownToday,
   addScoreToUser,
+  getGlobalTop10,
 };

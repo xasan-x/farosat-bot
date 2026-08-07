@@ -16,6 +16,7 @@ farosat bot/
 ├── commands/
 │   ├── farosat.js        # /farosat komandasi logikasi
 │   ├── top30.js           # /top30 komandasi logikasi
+│   ├── globaltop10.js      # /globaltop10 komandasi logikasi
 │   ├── reset.js            # /reset komandasi logikasi (maxfiy, faqat admin)
 │   ├── addfarosat.js        # /addfarosat komandasi logikasi (maxfiy, faqat admin, reply-based)
 │   ├── removefarosat.js      # /removefarosat komandasi logikasi (maxfiy, faqat admin, reply-based)
@@ -99,6 +100,20 @@ bot ishga tushgan va guruhlarda buyruqlarni kutmoqda.
    reyting ko'rsatiladi.
 4. Kun almashishi Asia/Tashkent vaqt zonasi bo'yicha aniq soat 00:00 da
    hisoblanadi.
+5. `/globaltop10` yoki `/globaltop10@farosatGramBot` yuboring — istalgan
+   guruhdan yoki botning shaxsiy chatidan chaqirilishi mumkin.
+
+## /globaltop10 — barcha guruhlar bo'yicha Global TOP 10
+
+Bu ochiq (hammaga mo'ljallangan) komanda `setMyCommands` ro'yxatiga
+qo'shilgan va guruh yoki shaxsiy chatdan qat'iy nazar ishlaydi. `users_scores`
+jadvalidagi barcha guruhlar (barcha `chat_id`lar) bo'yicha, har bir
+foydalanuvchi (`user_id`) uchun faqat **eng yuqori** score'i olinadi — agar
+odam bir nechta guruhda qatnashgan bo'lsa, guruhlardagi ballari yig'ilmaydi,
+faqat eng yuqorisi hisobga olinadi. Shu tarzda hisoblangan natijalar score
+bo'yicha kamayish tartibida saralanib, TOP 10 tasi chiqariladi. Bazada
+umuman ma'lumot bo'lmasa: "Hozircha hech kimda farosat yo'q." deb javob
+beriladi.
 
 ## Admin komandasi: /reset
 

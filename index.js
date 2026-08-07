@@ -6,6 +6,7 @@ const TelegramBot = require('node-telegram-bot-api');
 
 const { handleFarosat } = require('./commands/farosat');
 const { handleTop30 } = require('./commands/top30');
+const { handleGlobalTop10 } = require('./commands/globaltop10');
 const { handleYordam } = require('./commands/yordam');
 const { handleReset } = require('./commands/reset');
 const { handleAddFarosat } = require('./commands/addfarosat');
@@ -26,6 +27,7 @@ const bot = new TelegramBot(BOT_TOKEN, { polling: true });
 bot.setMyCommands([
   { command: 'farosat', description: 'Kunlik farosat oshirish' },
   { command: 'top30', description: 'Guruhdagi TOP 30 reyting' },
+  { command: 'globaltop10', description: 'Barcha guruhlar bo\'yicha Global TOP 10' },
   { command: 'yordam', description: "Yordam - mavjud komandalar ro'yxati" },
   { command: 'addfarosat', description: "Foydalanuvchiga farosat qo'shish (faqat admin)" },
 ]).catch((err) => {
@@ -58,6 +60,12 @@ bot.onText(/^\/farosat(@\w+)?(?:\s|$)/i, (msg) => {
 bot.onText(/^\/top30(@\w+)?(?:\s|$)/i, (msg) => {
   if (!isGroupChat(msg)) return;
   handleTop30(bot, msg);
+});
+
+// "/globaltop10" yoki "/globaltop10@farosatGramBot" ko'rinishidagi komandani ushlaydi
+// Guruh yoki shaxsiy chatdan qat'iy nazar, istalgan joydan chaqirilishi mumkin
+bot.onText(/^\/globaltop10(@\w+)?(?:\s|$)/i, (msg) => {
+  handleGlobalTop10(bot, msg);
 });
 
 // "/yordam" yoki "/yordam@farosatGramBot" ko'rinishidagi komandani ushlaydi
