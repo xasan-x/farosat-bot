@@ -3,7 +3,8 @@
 const path = require('path');
 const Database = require('better-sqlite3');
 
-const db = new Database(path.join(__dirname, 'farosat.db'));
+const dbPath = process.env.DB_PATH || path.join(__dirname, 'farosat.db');
+const db = new Database(dbPath);
 db.pragma('journal_mode = WAL');
 
 // Har bir guruhdagi har bir foydalanuvchi uchun bitta yozuv (chat_id + user_id unique)
@@ -60,8 +61,8 @@ const getTop30Stmt = db.prepare(`
   LIMIT 30
 `);
 
-const resetAllScoresStmt = db.prepare(`
-  UPDATE users_scores SET score = 0, last_used_date = NULL
+const resetGroupScoresStmt = db.prepare(`
+  UPDATE users_scores SET score = 0, last_used_date = NULL WHERE chat_id = ?
 `);
 
 // Guruhdagi foydalanuvchi profilini topadi, topilmasa yangi yozuv yaratadi
@@ -102,10 +103,11 @@ function getTop30(chatId) {
   return getTop30Stmt.all(chatId);
 }
 
-// Barcha foydalanuvchilarning (barcha guruhlar bo'yicha) score'ini 0 ga tushiradi
-// va last_used_date'ni tozalaydi - shu bilan kunlik cheklov ham bekor bo'ladi
-function resetAllScores() {
-  resetAllScoresStmt.run();
+// Shu guruh (chat_id) doirasidagi barcha foydalanuvchilarning score'ini 0 ga
+// tushiradi va last_used_date'ni tozalaydi - shu bilan kunlik cheklov ham
+// bekor bo'ladi. Boshqa guruhlarning ma'lumotiga tegmaydi.
+function resetGroupScores(chatId) {
+  resetGroupScoresStmt.run(chatId);
 }
 
 module.exports = {
@@ -113,7 +115,7 @@ module.exports = {
   getOrCreateUser,
   addScore,
   getTop30,
-  resetAllScores,
+  resetGroupScores,
   findUserByUsername,
   addScoreToUser,
 };

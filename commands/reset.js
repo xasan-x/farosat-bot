@@ -1,6 +1,6 @@
-// "/reset" komandasi: faqat bot egasi uchun — barcha foydalanuvchilarning score'ini 0 ga tushiradi
+// "/reset" komandasi: faqat bot egasi uchun — shu guruhdagi foydalanuvchilarning score'ini 0 ga tushiradi
 
-const { resetAllScores } = require('../db');
+const { resetGroupScores } = require('../db');
 const { isAdmin, ADMIN_ONLY_TEXT } = require('../utils/adminCheck');
 
 async function handleReset(bot, msg) {
@@ -13,11 +13,11 @@ async function handleReset(bot, msg) {
       return;
     }
 
-    resetAllScores();
+    resetGroupScores(chatId);
 
     await bot.sendMessage(
       chatId,
-      '✅ Barcha foydalanuvchilarning farosati 0 ga tushirildi va kunlik cheklov bekor qilindi. Hammasi hoziroq qayta /farosat qila oladi.',
+      '✅ Shu guruhdagi barcha foydalanuvchilarning farosati 0 ga tushirildi va kunlik cheklov bekor qilindi.',
       { reply_to_message_id: msg.message_id }
     );
   } catch (err) {

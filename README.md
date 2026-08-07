@@ -17,7 +17,8 @@ farosat bot/
 │   ├── farosat.js        # /farosat komandasi logikasi
 │   ├── top30.js           # /top30 komandasi logikasi
 │   ├── reset.js            # /reset komandasi logikasi (maxfiy, faqat admin)
-│   └── addfarosat.js        # /addfarosat komandasi logikasi (maxfiy, faqat admin)
+│   ├── addfarosat.js        # /addfarosat komandasi logikasi (maxfiy, faqat admin)
+│   └── removefarosat.js      # /removefarosat komandasi logikasi (maxfiy, faqat admin)
 ├── utils/
 │   ├── date.js            # Asia/Tashkent sanasi bilan ishlash
 │   └── name.js             # Foydalanuvchi ismini formatlash
@@ -99,8 +100,10 @@ bot ishga tushgan va guruhlarda buyruqlarni kutmoqda.
 
 `/reset` yoki `/reset@farosatGramBot` — maxfiy komanda, foydalanuvchilar
 menyusida ko'rinmaydi. Faqat `.env` faylidagi `ADMIN_ID`ga mos Telegram
-ID'dan yuborilsa ishlaydi va barcha foydalanuvchilarning farosat balini
-(score) 0 ga tushiradi. Boshqa foydalanuvchilar yozsa, bot rad javobini
+ID'dan yuborilsa ishlaydi va **komanda yuborilgan guruhdagi** barcha
+foydalanuvchilarning farosat balini (score) 0 ga tushiradi. Bot bir nechta
+guruhda ishlatilsa ham, faqat shu guruhning ma'lumoti o'zgaradi — boshqa
+guruhlarga ta'sir qilmaydi. Boshqa foydalanuvchilar yozsa, bot rad javobini
 qaytaradi va hech narsa o'zgarmaydi.
 
 ## Admin komandasi: /addfarosat
@@ -122,6 +125,23 @@ username bo'yicha to'g'ridan-to'g'ri qidirishga ruxsat bermaydi, shuning
 uchun bot o'zi ilgari ko'rgan foydalanuvchilarni bazasida saqlab boradi).
 Agar o'sha odam hali botdan foydalanmagan bo'lsa, bot buni topolmasligi
 haqida xabar beradi.
+
+## Admin komandasi: /removefarosat
+
+`/removefarosat @username son` yoki `/removefarosat@farosatGramBot @username son`
+— maxfiy komanda, foydalanuvchilar menyusida ko'rinmaydi. Faqat `ADMIN_ID`ga
+mos Telegram ID'dan yuborilsa ishlaydi va ko'rsatilgan foydalanuvchining
+farosat balidan (score) berilgan sonni ayiradi. Son musbat butun son
+bo'lishi shart (masalan `-10` kabi kiritish xato hisoblanadi, chunki
+komandaning o'zi ayirish uchun). Score hech qachon 0 dan pastga tushmaydi.
+Masalan:
+
+```
+/removefarosat @javohir 30
+```
+
+Foydalanuvchi topilmasa yoki format noto'g'ri bo'lsa, bot tegishli xato
+xabarini qaytaradi.
 
 ## Ma'lumotlar bazasi
 

@@ -9,6 +9,7 @@ const { handleTop30 } = require('./commands/top30');
 const { handleYordam } = require('./commands/yordam');
 const { handleReset } = require('./commands/reset');
 const { handleAddFarosat } = require('./commands/addfarosat');
+const { handleRemoveFarosat } = require('./commands/removefarosat');
 const { handleStart } = require('./commands/start');
 
 const BOT_TOKEN = process.env.BOT_TOKEN;
@@ -76,6 +77,13 @@ bot.onText(/^\/reset(@\w+)?(?:\s|$)/i, (msg) => {
 bot.onText(/^\/addfarosat(@\w+)?(?:\s|$)/i, (msg) => {
   if (!isGroupChat(msg)) return;
   handleAddFarosat(bot, msg);
+});
+
+// "/removefarosat" yoki "/removefarosat@farosatGramBot" ko'rinishidagi komandani ushlaydi
+// Maxfiy admin komandasi - setMyCommands ro'yxatiga qo'shilmagan
+bot.onText(/^\/removefarosat(@\w+)?(?:\s|$)/i, (msg) => {
+  if (!isGroupChat(msg)) return;
+  handleRemoveFarosat(bot, msg);
 });
 
 // Polling xatoliklari butun botni to'xtatib qo'ymasligi uchun ushlab qolamiz
